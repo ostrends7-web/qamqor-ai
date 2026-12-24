@@ -1,0 +1,7 @@
+# Privacy and limits
+
+- Ask everyone involved before processing a conversation or class. The app requests the microphone only after a user action. Stop listening or switch views to end capture. It also stops when the tab becomes hidden.
+- Guardian and Universe process mic samples on-device in memory. The app has no audio upload endpoint, login, analytics, cookies or persistent transcript storage. Static hosting still receives normal requests for site files. Text, notes and matches clear on reload. Downloaded text, copied phrases and screenshots remain outside the app.
+- Browser speech recognition is a separate feature. Depending on the device, language and browser it can send voice to a remote service. Select the correct language. Use manual text if speech is unavailable. Playback only selects installed voices reported as local.
+- English captions for built-in phrases are local. Online translation is off by default and applies to new unmatched Kazakh/Russian text after opting in. It sends the text and language pair in an HTTPS GET request to api.mymemory.translated.net, which may log URLs. Do not send private information. Uncheck to stop new requests. The service is subject to quotas, network availability and its [terms](https://mymemory.translated.net/doc/). If unavailable, use the pencil to supply the subtitle yourself.
+- This is a foreground prototype. Do not rely on sound alerts, speech captions or machine translations for safety-critical decisions. Check names, numbers and directions with another person.
