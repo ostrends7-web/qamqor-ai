@@ -4,6 +4,8 @@ import { useEffect, useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Film,
+  QrCode,
+  Volume2,
   LayoutGrid,
   MessagesSquare,
   AudioLines,
@@ -28,7 +30,11 @@ import "@fontsource-variable/manrope";
 import "./style.css";
 import { tools, desc, langs, type Line } from "./core";
 import { Talk, Quick } from "./Talk";
-import Orb from "./Orb";
+import { Pair } from "./Pair";
+import { Cue, useSignals } from "./Signals";
+import { useSpeak } from "./voice";
+import { phrases } from "./core";
+import "./fresh.css";
 import { Sound, type Hit } from "./Sound";
 const icons = [
   LayoutGrid,
@@ -48,10 +54,13 @@ const names = [
   "quick",
   "history",
   "demo",
+  "pair",
 ];
-const route = () => Math.max(0, names.indexOf(location.hash.slice(1)));
+const route = () =>
+  Math.max(0, names.indexOf(location.hash.slice(1).split("=")[0]));
 function App() {
   const [room, setRoom] = useState(false);
+  const [pairHash,setPairHash]=useState(location.hash)
   const [page, setPage] = useState(route),
     [l, setL] = useState(
       Math.max(
@@ -61,7 +70,7 @@ function App() {
     ),
     [open, setOpen] = useState(false),
     [settings, setSettings] = useState(false),
-    [light, setLight] = useState(false),
+    [light, setLight] = useState(true),
     [large, setLarge] = useState(false),
     [still, setStill] = useState(
       matchMedia("(prefers-reduced-motion:reduce)").matches,
@@ -81,6 +90,8 @@ function App() {
   }
   useEffect(() => {
     const change = () => {
+      setPairHash(location.hash)
+      speak("");
       setRoom(false);
       setPage(route());
       window.speechSynthesis?.cancel();
@@ -111,14 +122,22 @@ function App() {
     if (settings) dlg.current?.showModal();
     else dlg.current?.close();
   }, [settings]);
+  const s = useSignals();
+  const speak = useSpeak(l, notify, t);
+  const pairTitle = t("QR chat", "QR чат", "QR-чат");
   const title =
-    page === 7
-      ? t("Interactive demo", "Интерактивті демо", "Интерактивное демо")
-      : tools[page][l];
+    page === 8
+      ? pairTitle
+      : page === 7
+        ? t("Interactive demo", "Интерактивті демо", "Интерактивное демо")
+        : tools[page][l];
   const props = { l, t, notify };
+  useEffect(() => {
+    if (page !== 0) speak("");
+  }, [page]);
   const logo = (
     <button className="brand" onClick={() => go(0)}>
-      <img src={resource("icon.svg")} alt="" />
+      <img src={resource("mark.webp")} alt="" />
       Qamqor <em>AI</em>
     </button>
   );
@@ -152,6 +171,13 @@ function App() {
         <div className="eyebrow">
           {t("Workspace", "Жұмыс кеңістігі", "Пространство")}
         </div>
+        <button
+          className={"navitem hot " + (page === 8 ? "chosen" : "")}
+          onClick={() => go(8)}
+        >
+          <QrCode />
+          {pairTitle}
+        </button>
         {tools.map((item, i) => {
           const Icon = icons[i];
           return (
@@ -225,35 +251,44 @@ function App() {
             {settingsButton}
           </div>
         </header>
+        <Cue s={s} t={t} />
         {!page ? (
           <>
             <section className="hero">
               <div className="art">
-                <Orb still={still} />
+                <img src={resource("campus.webp")} alt="" />
               </div>
               <div className="heroText">
                 <div className="eyebrow">
-                  <AudioLines />{" "}
-                  {t("Beyond sound", "Дыбыс әлемі", "За пределами звука")}
+                  <AudioLines />
+                  {t(
+                    "Qamqor • Live captions",
+                    "Qamqor • Жанды субтитр",
+                    "Qamqor • Субтитры",
+                  )}
                 </div>
                 <h1>
-                  {t("See sound.", "Дыбысты көр.", "Увидеть звук.")}
+                  {t("Two phones.", "Екі телефон.", "Два телефона.")}
                   <br />
                   <span>
-                    {t("Stay connected.", "Бірге бол.", "Быть на связи.")}
+                    {t("One conversation.", "Бір әңгіме.", "Один разговор.")}
                   </span>
                 </h1>
                 <p>
                   {t(
-                    "Live captions, visual sound alerts and classroom notes in one accessible workspace.",
-                    "Субтитр, дыбыс туралы ескертулер және сабақ жазбалары бір жерде.",
-                    "Субтитры, визуальные оповещения и конспекты занятий в одном месте.",
+                    "Scan a code to share a conversation. Read a reply or play it aloud in your own time.",
+                    "QR арқылы сөйлес. Жауапты экраннан оқы немесе дауыстап тыңда.",
+                    "Соединитесь по QR-коду. Читайте ответы на экране или слушайте их вслух.",
                   )}
                 </p>
                 <div className="row wrap">
-                  <button className="primary" onClick={() => go(1)}>
-                    {t("Start conversation", "Сөйлесу", "Начать диалог")}
-                    <ArrowRight />
+                  <button className="primary" onClick={() => go(8)}>
+                    <QrCode />
+                    {t(
+                      "Connect phones",
+                      "QR арқылы қосылу",
+                      "Связать телефоны",
+                    )}
                   </button>
                   <button className="glass" onClick={() => go(7)}>
                     <Play />
@@ -261,6 +296,13 @@ function App() {
                   </button>
                 </div>
               </div>
+              <button
+                className="soundTest"
+                onClick={() => speak(phrases[38][l])}
+              >
+                <Volume2 />
+                {t("Test voice", "Дауысты сынау", "Проверить голос")}
+              </button>
             </section>
             <div className="row spread toolhead">
               <h2>{t("Your tools", "Құралдар", "Инструменты")}</h2>
@@ -270,7 +312,8 @@ function App() {
               </small>
             </div>
             <div className="cards">
-              {tools.slice(1).map((item, i) => {
+              {[0, 1, 3, 4, 2, 5].map((i) => {
+                const item = tools[i + 1];
                 const Icon = icons[i + 1];
                 return (
                   <button
@@ -313,12 +356,15 @@ function App() {
                 </button>
               </div>
             )}
-            {page === 7 && room ? (
+            {page === 8 ? (
+              <Pair key={pairHash} {...props} s={s} />
+            ) : page === 7 && room ? (
               <Room {...props} />
             ) : page === 1 || page === 4 || page === 7 ? (
               <Talk
                 key={page}
                 {...props}
+                s={s}
                 classroom={page === 4}
                 demo={page === 7}
                 lines={page === 4 ? notes : page === 7 ? demo : talk}
@@ -354,7 +400,7 @@ function App() {
             "Только сеанс · Очистка данных в настройках",
           )}
         </div>
-        {page === 0 && import.meta.env.PROD && (
+        {page === 0 && !(window as any).packed && import.meta.env.PROD && (
           <div
             className="row wrap"
             style={{ justifyContent: "center", paddingBottom: 28 }}
@@ -442,5 +488,13 @@ function App() {
       )}
     </div>
   );
+}
+if (
+  "serviceWorker" in navigator &&
+  import.meta.env.PROD &&
+  !(window as any).packed &&
+  location.protocol !== "file:"
+) {
+  navigator.serviceWorker.register("./sw.js").catch(() => {});
 }
 createRoot(document.getElementById("root")!).render(<App />);

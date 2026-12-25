@@ -14,9 +14,15 @@
   "dependencies": {
     "@fontsource-variable/manrope": "^5.3.2",
     "@mediapipe/tasks-audio": "^0.10.22-rc.20250304",
+    "espeak-ng": "^1.0.2",
+    "jsqr": "^1.4.0",
     "lucide-react": "^1.96.0",
+    "peerjs": "^1.5.5",
+    "pngjs": "^7.0.0",
+    "qrcode.react": "^4.2.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "tweetnacl": "^1.0.3"
   },
   "devDependencies": {
     "@types/react": "^19.3.4",

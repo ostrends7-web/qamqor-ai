@@ -15,6 +15,7 @@ import {
   Siren,
   Trash2,
 } from "lucide-react";
+import { buzz } from "./Signals";
 import { events } from "./core";
 import { classifier, monitor, predict, resource } from "./hearing";
 import type { Props } from "./Talk";
@@ -53,6 +54,7 @@ function Badge({ hit, l }: { hit: Hit; l: number }) {
 export function Sound({
   l,
   t,
+  notify,
   page,
   hits,
   setHits,
@@ -125,7 +127,7 @@ export function Sound({
           previous = hit;
           setLast(hit);
           setHits((h) => [hit, ...h].slice(0, 60));
-          if (!sample && vibe) navigator.vibrate?.([140, 60, 140]);
+          if (vibe && p.kind !== 0) buzz();
         } catch (e) {
           fail(e);
         }
@@ -326,11 +328,41 @@ export function Sound({
                   onChange={(e) => setVibe(e.target.checked)}
                 />
                 {t(
-                  "Vibrate for live matches",
-                  "Дыбыс танылса, діріл қосу",
-                  "Вибрация при распознавании",
+                  "Vibrate for sounds except speech",
+                  "Сөзден басқа дыбысқа діріл қосу",
+                  "Вибрация для звуков, кроме речи",
                 )}
               </label>
+            )}
+            {"vibrate" in navigator ? (
+              <button
+                className="soft"
+                onClick={() =>
+                  notify(
+                    buzz()
+                      ? t(
+                          "Vibration requested",
+                          "Діріл сұрауы жіберілді",
+                          "Запрос отправлен",
+                        )
+                      : t(
+                          "Vibration unavailable",
+                          "Діріл қолжетімсіз",
+                          "Нет вибрации",
+                        ),
+                  )
+                }
+              >
+                {t("Test vibration", "Дірілді сынау", "Проверить вибрацию")}
+              </button>
+            ) : (
+              <small>
+                {t(
+                  "This browser only supports visual alerts.",
+                  "Браузер тек экрандағы белгіні қолдайды.",
+                  "Только визуальные уведомления.",
+                )}
+              </small>
             )}
             <small>{events.map((e) => e[l]).join(" · ")}</small>
           </>

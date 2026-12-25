@@ -1,0 +1,31 @@
+import {chromium} from 'playwright-core'
+import {spawn} from 'node:child_process'
+const server=spawn(process.execPath,['preview.mjs'],{env:{...process.env,LOCAL_ONLY:"1",PORT:"8137"}})
+const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox']})
+const p=await b.newPage({viewport:{width:440,height:960}})
+p.setDefaultTimeout(24000)
+p.on("pageerror",err=>console.log('ERROR',err.message.slice(0,130)))
+const shot=async name=>{await p.evaluate(()=>scrollTo(0,0));await p.screenshot({path:'/tmp/'+name+'.png'})}
+try{
+ await p.goto('http://127.0.0.1:8137/')
+ await p.waitForSelector(".hero")
+ await p.evaluate(()=>navigator.serviceWorker.ready.then(()=>true))
+ await p.waitForFunction(()=>navigator.serviceWorker.controller!=null)
+ await p.context().setOffline(true)
+ await p.reload();await p.waitForSelector(".hero")
+ console.log('PWA reload OK')
+ await p.locator('.glass').click()
+ for(let i=0;i<3;i++)await p.locator(".panel .primary").first().click()
+ await shot("flipA");await p.getByText("Flip",{exact:true}).click()
+ await shot("flipB")
+ await p.evaluate(()=>location.hash="class")
+ await p.getByText("Sample lecture").click()
+ await shot("classA");await p.getByLabel("Highlight").first().click()
+ await shot("classB")
+ await p.evaluate(()=>location.hash="guardian")
+ await p.getByText("Play sample").click()
+ await p.locator('.hit').first().waitFor()
+ await shot("dogA")
+ await p.waitForTimeout(600);await shot("dogB")
+ console.log('OFFLINE MODEL PASS')
+}finally{await b.close();server.kill()}

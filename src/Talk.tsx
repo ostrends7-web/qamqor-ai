@@ -29,43 +29,8 @@ export type Props = {
   notify: (s: string) => void;
 };
 let serial = 0;
-function useSpeak(l: number, notify: Props["notify"], t: Props["t"]) {
-  const [active, setActive] = useState(false);
-  useEffect(() => {
-    return () => window.speechSynthesis?.cancel();
-  }, []);
-  return (s: string, lang = l) => {
-    const synth = window.speechSynthesis;
-    const fail = () => {
-      setActive(false);
-      notify(
-        t(
-          "Voice unavailable. Show the text instead.",
-          "Дауыс жоқ. Мәтінді көрсет.",
-          "Голос недоступен. Покажите текст.",
-        ),
-      );
-    };
-    if (!synth) return fail();
-    synth.cancel();
-    if (active) {
-      setActive(false);
-      return;
-    }
-    const list = synth.getVoices();
-    const voice = list.find(
-      (x) => x.lang.slice(0, 2) === codes[lang].slice(0, 2) && x.localService,
-    );
-    if (!voice) return fail();
-    const u = new SpeechSynthesisUtterance(s);
-    u.voice = voice;
-    u.lang = voice.lang;
-    u.onend = () => setActive(false);
-    u.onerror = fail;
-    setActive(true);
-    synth.speak(u);
-  };
-}
+import { useSpeak } from "./voice";
+import { Keywords, type Signals } from "./Signals";
 function Sub({
   line,
   t,
@@ -115,11 +80,13 @@ export function Talk({
   l,
   t,
   notify,
+  s: signals,
   classroom,
   lines,
   setLines,
   demo = false,
 }: {
+  s: Signals;
   classroom: boolean;
   lines: Line[];
   setLines: React.Dispatch<React.SetStateAction<Line[]>>;
@@ -181,6 +148,7 @@ export function Talk({
       own,
       en: caption(s, code),
     };
+    signals.check(s, row.en);
     setLines((prev) => [...prev, row]);
     if (own) setText("");
     if (row.en || !mt || demo) return;
@@ -265,6 +233,7 @@ export function Talk({
       for (let j = 16; j < 19; j++) add(phrases[j][1], false, 1);
       setStep(1);
     } else {
+      speak(phrases[step][1], 1, true);
       add(phrases[step][1], !!(step % 2), 1);
       setStep((step + 1) % 4);
     }
@@ -298,6 +267,7 @@ export function Talk({
     setTimeout(() => URL.revokeObjectURL(a.href), 500);
   }
   const clear = () => {
+    speak("");
     stop();
     abort();
     setLines([]);
@@ -509,6 +479,7 @@ export function Talk({
         )}
       </section>
       <aside className="panel">
+        <Keywords s={signals} t={t} notify={notify} />
         {demo ? (
           <>
             <h2>{t("Campus reception", "Колледжде", "В колледже")}</h2>
@@ -683,17 +654,21 @@ export function Quick({ l, t, notify }: Props) {
         </form>
       </section>
       <aside className="panel phrases">
-        {[...custom, ...phrases.slice(3, 16).map((x) => x[lang])].map(
-          (s, i) => (
-            <button
-              className={"phrase " + (s === msg ? "on" : "")}
-              key={i}
-              onClick={() => setMsg(s)}
-            >
-              {s}
-            </button>
-          ),
-        )}
+        {[
+          ...custom,
+          ...phrases
+            .slice(3, 16)
+            .concat(phrases.slice(27))
+            .map((x) => x[lang]),
+        ].map((s, i) => (
+          <button
+            className={"phrase " + (s === msg ? "on" : "")}
+            key={i}
+            onClick={() => setMsg(s)}
+          >
+            {s}
+          </button>
+        ))}
       </aside>
     </div>
   );

@@ -2,6 +2,7 @@ import { pick } from "./core";
 import type { AudioClassifier } from "@mediapipe/tasks-audio";
 let model: Promise<AudioClassifier> | undefined;
 export const resource = (file: string) =>
+  (window as any).packed?.[file] ||
   new URL(
     (import.meta.env.DEV ? "./" : "../") + file,
     import.meta.env.DEV ? document.baseURI : import.meta.url,
@@ -9,11 +10,20 @@ export const resource = (file: string) =>
 const runtime = resource("runtime/");
 export function classifier() {
   return (model ??= (async () => {
+    const pack = (window as any).packed;
     const { AudioClassifier, FilesetResolver } =
       await import("@mediapipe/tasks-audio");
-    const files = await FilesetResolver.forAudioTasks(runtime.slice(0, -1));
+    const files = pack
+      ? {
+          wasmLoaderPath: pack["runtime/audio_wasm_internal.js"],
+          wasmBinaryPath: pack["runtime/audio_wasm_internal.wasm"],
+        }
+      : await FilesetResolver.forAudioTasks(runtime.slice(0, -1));
     return AudioClassifier.createFromOptions(files, {
-      baseOptions: { modelAssetPath: runtime + "yamnet.tflite" },
+      baseOptions: {
+        modelAssetPath:
+          pack?.["runtime/yamnet.tflite"] || runtime + "yamnet.tflite",
+      },
       maxResults: 6,
     });
   })().catch((e) => {

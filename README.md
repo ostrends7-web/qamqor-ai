@@ -1,56 +1,46 @@
-# Qamqor AI — Beyond Sound
+# Qamqor AI • Two phones. One conversation.
 
 **Jas Qazaq · Bagdaulet · Otyrar College, Kazakhstan · Craftathon 2026**
 
-[Open app](https://ostrends7-web.github.io/qamqor-ai/) · [Қазақша](https://ostrends7-web.github.io/qamqor-ai/?lang=kk) · [Guided demo](https://ostrends7-web.github.io/qamqor-ai/#demo) · [63-second video](https://ostrends7-web.github.io/qamqor-ai/Qamqor-Demo.mp4) · [Slides](https://ostrends7-web.github.io/qamqor-ai/Qamqor-Pitch.pdf)
+[Open the app](https://ostrends7-web.github.io/qamqor-ai/) · [Қазақша](https://ostrends7-web.github.io/qamqor-ai/?lang=kk) · [Watch the narrated demo](https://ostrends7-web.github.io/qamqor-ai/Qamqor-Demo.mp4) · [Pitch deck](https://ostrends7-web.github.io/qamqor-ai/Qamqor-Pitch.pdf) · [English captions](https://ostrends7-web.github.io/qamqor-ai/Qamqor.vtt)
 
-A student at a busy reception desk can miss a room number. Qamqor puts a readable reply in front of both people on one phone. It is a browser prototype for deaf and hard-of-hearing people, with English, Kazakh and Russian interfaces.
+When a class changes rooms, missing a single number can mean missing the lesson. Qamqor helps deaf and hard-of-hearing students and staff exchange a short message, see an English subtitle, flag a room number and confirm what they understood. Try the **campus demo** for a walkthrough on one device.
 
-![Qamqor overview](media/home.jpg)
+**For the two-phone demo** [download the Wi-Fi kit](https://github.com/ostrends7-web/qamqor-ai/archive/refs/heads/main.zip) and follow [START-KZ.txt](START-KZ.txt) or the steps below. The GitHub Pages version supports single-screen tools and optical QR messages. Live WebRTC pairing there is experimental. The included Node server is the tested option for two-way chat.
 
-## Try the project
+![Qamqor preview](media/home.jpg)
 
-1. Choose **Try demo**. Advance four scripted Kazakh lines at a college desk. The English captions are written translations. Flip the top panel to face the person across from you. **Silent room** is a separate illustrated simulation. Use Visual cues to reveal each source.
-2. For a real conversation, open **Face-to-Face**. Choose the spoken language. Type or tap Listen in a supported browser. Allow mic access only with consent. Reply by typing and pressing the arrow. Speak uses an installed local voice if available. Tap again to stop. The upper panel shows the latest line.
-3. Try **Қазақша**, then type “Менің атым Бағдаулет.” An English subtitle appears without a network translation request. For new KK/RU sentences, opt into MyMemory in the side panel *before* sending, or use the pencil to add English. On mobile the options appear below the transcript. MT denotes machine translation. Confirm important details with the other person.
-4. **Sound Guardian → Play sample** plays an audible sound and runs the same YAMNet inference as live microphone mode. Try it with the volume low. Start mic listens while this view is open. Mic input is separate from speech transcription.
-5. **Sound Universe** projects computed 3D particles onto a 2D canvas. Orb, Ocean and Galaxy react to level, not sound identity. Mic-off motion is decorative. No WebGL required.
-6. In **Smart Classroom**, choose Sample lecture on an empty page, star a line, correct it, search and export TXT. Starred highlights come first. This is not a generated summary. Quick Speak also works without dictation. Custom quick phrases last until that view is closed.
-7. **Sound History** shows up to 60 events in this tab, including clearly marked demo events. Preferences offers large text, reduced motion, high contrast, light mode and a session reset.
+## Run the two-phone demo
 
-## Run locally
+Unzip the complete folder. Install Node.js 22+ on one laptop. No dependency installation is needed for the compiled preview. From this folder run `node preview.mjs --open` or use Start-Windows.cmd. Keep the terminal open. The local page is http://127.0.0.1:8177/?lang=kk#pair on the laptop. Use Ctrl+C to close it. The server listens on the network, so use a trusted private Wi-Fi network and test messages only.
 
-Serve the downloaded project root over HTTP. Do not double-click the HTML. For example, run this command and open http://localhost:8060/
+1. Scan the laptop’s first-phone QR code or open its displayed LAN address on phone A. On a machine with multiple addresses, choose the Wi-Fi one. If needed, switch interface language via the header.
+2. Create an invite **on phone A**, scan it using phone B and press Join. The one-time invitation expires after five minutes. On local HTTP, the phone’s regular camera can open the link, or a QR photo can be loaded inside the app.
+3. On A add 204 to Watch words. Select Kazakh as your message language. Send “Қай кабинет?” and choose the room 204 reply on B. The student can read the English subtitle, play the message, confirm or ask for a repeat. The delivery receipt is automatic. Acknowledgement is a separate human action.
+4. Keep both screens awake. The relay closes after 45 seconds of inactivity by either browser, an explicit exit or an hour total. The current browser may retain visible messages until you leave the view. If using a school network that blocks device-to-device traffic, choose a trusted private network.
+5. Without a relay, use One message offline on both devices. Show a new QR for each text, photograph it within the other copy and read the decoded message. This optical option deliberately displays readable text and does not create a persistent chat.
 
-    python -m http.server 8060 --bind 127.0.0.1
+You can also generate a portable Qamqor-Preview.html locally using the instructions below. The LAN server runs from the downloaded project. A static web host or file uses optional PeerJS Cloud signalling plus Google STUN for live pairing. A separate local PeerServer test reached signalling but never established the data channel here. Do not depend on that experimental mode. The single-file version needs a recent browser with gzip DecompressionStream, WASM SIMD for the sound sample and local file JavaScript enabled. Use the ZIP if a mobile document viewer blocks HTML.
 
-The compiled site, fonts, sample, model and WASM files are included. Use HTTPS on a phone, or localhost on the device itself. A LAN address over plain HTTP usually cannot access a microphone.
+## Accessibility and language
 
-For development use Node 22.12+ or Node 24 and npm.
+- English, Kazakh and Russian interface, larger text, higher contrast, reduced motion, light/dark themes. No app account is needed.
+- Try demo advances a scripted campus dialogue in Kazakh with matching English subtitles and synthesized speech. Silent room is a separate simulation. The intro video is a narrated scenario using actual app screens. No real student testimony or field results are implied.
+- Each of 39 phrases has audio in three languages. Custom speech first tries a local system voice, then a local eSpeak NG voice. Voice quality varies. Headphones, volume, autoplay policies and installed voices matter. Tap the speaker to initiate playback.
+- Face-to-Face supports one screen, 180° rotation, typing and browser speech captions when supported. QR chat sends confirmed text. On untrusted HTTP origins phone microphones are frequently restricted. Use keyboard dictation or type. Live microphone functionality needs localhost or trusted HTTPS, permission, and browser language support.
+- New unmatched text is sent to MyMemory only with permission. For QR chat, the sender may enable automatic English captions before sending. Recipient-initiated translation has a separate per-message control. Prepared lines translate locally. A machine translation can be wrong or unavailable. Verify numbers.
+- Watch words flag whole words and numbers in new text and received QR messages. Optional haptics on supported devices. Sound Guardian uses separate opt-in vibration for non-speech matches. In Smart Classroom, edit and star captions, then export text. Highlights are extracted, not AI summaries.
+- Sound Guardian uses short AudioWorklet windows at 16 kHz, MediaPipe and a pretrained YAMNet classifier. Nine groups, threshold 0.42 for speech and 0.24 for the others, and a 2.5-second repeat delay. The spectrum graphics react to sound level. Treat a match as a clue. Sounds can be missed. Never rely on this prototype for emergencies.
+- Offline caching starts after the initial full load on supported secure origins. A local offline copy or local Wi-Fi server still works without this cache. Online dictation, remote translation and WebRTC signalling need connectivity.
 
-    npm ci
-    npm run dev
-    npm run build
+## Rebuild and verify
 
-Vite uses src/index.html. The build type-checks, prepares the model and runtime, regenerates site/ and writes the root index.html pointing to the same bundle. Rebuild before pushing source changes. Publish main / (root) through GitHub Pages. The root includes the video and pitch. Use the root server above to test those links. No API key is required.
+Use Node 22.12+ and npm. Run `npm ci`, then `npm run build`. This type-checks, builds site/, writes the top-level page and creates the offline cache manifest in sw.js. The script named tools/publish.mjs only writes **local** files. It performs no remote publication. `node tools/standalone.mjs` creates the optional single file. If using a static server, serve this folder at its root. Development mode is `npm run dev`. The LAN test must use the included preview server.
 
-## How detection works
+Set CHROME to a Chromium executable as needed. For `npm test`, run `LOCAL_ONLY=1 PORT=8060 node preview.mjs` in a separate terminal on macOS/Linux, serve the compiled root at localhost port 8060 on Windows, or set URL. Run `node tests/pair.mjs` with port 8177 free and `node tests/offline.mjs` with port 8137 free. For the standalone edition run `node tests/file.mjs /path/to/Qamqor-Preview.html`.
 
-An AudioWorklet sends mono samples at 16 kHz in non-overlapping 15,600-sample frames to MediaPipe AudioClassifier. The UI picks the first of the six leading YAMNet categories matching its nine supported groups and thresholds (0.42 for speech, 0.24 otherwise). A 2.5-second cooldown limits immediate repeats. Scores are model outputs, not calibrated reliability estimates. Each score belongs to an event at the displayed time. Frames can miss short sounds. This is **not a safety or emergency system**. Never rely on it in place of an alarm.
+The automated Chromium runs exercised 9 views at 5 widths in 3 languages, a model sample and simulated mic, denied permissions, QR decoding and bidirectional LAN relay in two isolated browser contexts, acknowledgement and repeat, rejection of a third device, keyword cues, opt-in translation with a stub, offline photo QR, spoken sample playback, custom Kazakh speech, offline cache reload and offline classifier. The dog clip score is one observation, not model accuracy. Device haptics, real camera capture, live dictation on physical phones, public peer-to-peer connectivity and real user outcomes remain unverified. See [privacy](PRIVACY.md) and [credits](THIRD_PARTY_NOTICES.md).
 
-[Privacy and limitations](PRIVACY.md) · [Dependencies and credits](THIRD_PARTY_NOTICES.md)
+## Contribution
 
-## Validation
-
-With the site served at localhost:8060, set CHROME to a Chromium executable and run npm test. URL can override the base URL. The Playwright script uses a simulated microphone, the bundled WAV file, a stub for the optional translation consent check and a forced permission rejection.
-
-- Production build and Chromium smoke test passed. Eight views were checked for horizontal page overflow in three languages at 320, 390, 768, 1024 and 1440 CSS pixels. These are viewport tests, not physical devices.
-- The generated dog-bark sample produced a barking label on file input and simulated microphone input. First observed model score on that clip was 85%. The two paths share one recording. This is not a real-world accuracy estimate.
-- Tested screen rotation, the simulated room reveal, a built-in Kazakh subtitle, recording permission denial, action history and TXT export. One separate synthetic KK→EN API request returned an English translation.
-- Still needs field testing with deaf and hard-of-hearing users, noisy environments, physical Android/iOS devices, installed Kazakh voices and live browser dictation. No sign-language translation, background monitoring or independent impact evaluation is claimed.
-
-## Attribution
-
-Bagdaulet selected the communication and environmental awareness problem, the multilingual audience and the requirement for English captions, and set up the project repository. The concept and plan preceded the build. This is a separate Craftathon implementation. No Tapish code or assets were reused.
-
-ChatGPT / Codex provided substantial AI assistance with product planning, interface and logo design, translations, implementation, packaging, automated testing, documentation, the demo edit and pitch. Sound generated the sample effect and instrumental soundtrack. The YAMNet model is pretrained by Google. No original model training is claimed. The video uses captured app screens, a scripted bilingual dialogue and actual sample classification. It has English captions and music without narration.
+Bagdaulet chose the accessibility problem, languages and feature direction, including the QR conversation and confirmation workflow. ChatGPT / Codex contributed substantially to planning, design, implementation, generated imagery, documentation, QA, video and pitch. Existing Qamqor features and the earlier generated sample and music were retained from the first Craftathon iteration. The project concept preceded the build period. No Tapish code is used. The team did not train YAMNet or the voice models.

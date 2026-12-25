@@ -21,3 +21,14 @@ if (
   "4d8b4a53282dc83ef04e3e7dbc4fbc98082e34e44ed798e16c3a0cdd4c584faf"
 )
   throw Error("Check the model integrity");
+
+// Two chunks keep the unmodified CLI usable on hosts with a per-file size limit.
+const wasm = fs.readFileSync("node_modules/espeak-ng/dist/espeak-ng.wasm");
+const split = Math.ceil(wasm.length / 2);
+fs.mkdirSync("public/voice", { recursive: true });
+fs.copyFileSync(
+  "node_modules/espeak-ng/dist/espeak-ng.js",
+  "public/voice/espeak-ng.js",
+);
+fs.writeFileSync("public/voice/espeak-ng.0.wasm", wasm.subarray(0, split));
+fs.writeFileSync("public/voice/espeak-ng.1.wasm", wasm.subarray(split));

@@ -1,37 +1,32 @@
-# Craftathon submission draft
+# Qamqor AI · Craftathon 2026 project details
+
 
 **Project name**  
-QAMQOR AI — Beyond Sound
+Qamqor AI — Two phones. One conversation.
 
 **Team**  
-Jas Qazaq
+Jas Qazaq · Kazakhstan
 
 **Tagline**  
-Two people, one phone. Share captions, see sounds and keep classroom notes.
+Ask, read and confirm important details across two phones, in Kazakh, Russian or English.
 
-**Repository**  
-https://github.com/ostrends7-web/qamqor-ai
+**Project description**  
+Imagine asking where your class has moved and missing the room number. Qamqor lets a student and a staff member connect with one QR invitation, read a bilingual reply, highlight a number and explicitly confirm what they understood. They can also share one screen, play prepared phrases offline or transfer a single message as a QR image.
 
-**Live app**  
-https://ostrends7-web.github.io/qamqor-ai/
-
-**Demo video**  
-https://ostrends7-web.github.io/qamqor-ai/Qamqor-Demo.mp4
-
-**Pitch**  
-https://ostrends7-web.github.io/qamqor-ai/Qamqor-Pitch.pdf
-
-**Description**
-
-A student asks for proof of enrollment in a noisy college office. Which room should they visit? Qamqor AI lets the student and receptionist share a readable reply on one phone. The top panel flips toward the other person. They can type, use quick replies or turn on browser captions where supported.
-
-Try the scripted Kazakh conversation with English subtitles, then choose Sound Guardian and play the sample. The app runs YAMNet locally to identify possible sound events. A separate classroom view lets learners correct captions, highlight key lines and export notes. English, Kazakh and Russian interfaces are included. Speech support depends on the browser. The prototype can miss sounds and is not a substitute for safety alarms.
+The prototype includes an on-device sound classifier and editable classroom notes. The two-way chat was tested with two browser contexts and a local Wi-Fi relay. Real phone testing and studies with deaf and hard-of-hearing participants are still needed. It is not a safety system.
 
 **Technology**  
-React, TypeScript, Vite, Canvas, Web Audio, Web Speech, MediaPipe, YAMNet, optional MyMemory translation, GitHub Pages.
+React, TypeScript, Vite, Web Audio, MediaPipe, YAMNet, QR, Node.js, TweetNaCl, optional PeerJS and MyMemory, Piper recordings, eSpeak NG, service worker.
 
-**Contribution and AI disclosure**  
-I selected the problem, target users, language requirements and project direction, and configured the GitHub repository. ChatGPT / Codex provided substantial help with design, code, translation, testing, documentation, video and slides. Sound generated the demo sample and music. I use a pretrained model. The project concept was planned before the build period.
+**AI / prior work**  
+I selected the problem, audience, language goals and product direction. ChatGPT / Codex provided substantial design, coding, documentation, testing and media assistance. I used pretrained models. The concept was planned before the build period. This iteration extends my initial Qamqor prototype for the same event. The demo is a scripted scenario.
 
-**Images**  
-Use media/Qamqor-Logo.png and media/home.jpg, media/demo.jpg, media/guardian.jpg. If the form requires a video hosting provider, upload the included MP4 to an accepted host and use its share link.
+**Project links**
+
+- [GitHub repository](https://github.com/ostrends7-web/qamqor-ai)
+- [Live demo](https://ostrends7-web.github.io/qamqor-ai/)
+- [Demo video](https://ostrends7-web.github.io/qamqor-ai/Qamqor-Demo.mp4)
+- [Presentation](https://ostrends7-web.github.io/qamqor-ai/Qamqor-Pitch.pdf)
+- [Two-phone test instructions](https://github.com/ostrends7-web/qamqor-ai#run-the-two-phone-demo)
+
+The hosted version offers a guided example, face-to-face tools, offline QR cards and an experimental WebRTC connection. For the tested two-way workflow, use the included local Wi-Fi server.

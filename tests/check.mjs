@@ -98,11 +98,11 @@ try {
   };
   await typeSentence();
   assert.equal(sends, 0);
-  await p.locator("aside input[type=checkbox]").check();
+  await p.getByRole("checkbox", { name: /MyMemory/ }).check();
   await typeSentence();
   await p.getByText("See you tomorrow.", { exact: false }).first().waitFor();
   assert.equal(sends, 1);
-  await p.locator("aside input[type=checkbox]").uncheck();
+  await p.getByRole("checkbox", { name: /MyMemory/ }).uncheck();
   await p.goto(base + "#quick");
   await p.locator("aside .phrase").nth(3).click();
   await click("Settings");
@@ -115,6 +115,7 @@ try {
       for (const name of [
         "home",
         "talk",
+        "pair",
         "class",
         "quick",
         "universe",
